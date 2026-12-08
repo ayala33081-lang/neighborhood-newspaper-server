@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37906.3 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NeighborhoodNewspaper.Api", "NeighborhoodNewspaper.Api.csproj", "{5AF552DF-B261-454C-9A61-ED2BC6EFFCE1}"
+	ProjectSection(ProjectDependencies) = postProject
+		{B6DA3902-4ACB-434A-9AED-1C48D98BB92D} = {B6DA3902-4ACB-434A-9AED-1C48D98BB92D}
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NeighborhoodNewspaper.DAL", "..\NeighborhoodNewspaper.DAL\NeighborhoodNewspaper.DAL.csproj", "{B6DA3902-4ACB-434A-9AED-1C48D98BB92D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{5AF552DF-B261-454C-9A61-ED2BC6EFFCE1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5AF552DF-B261-454C-9A61-ED2BC6EFFCE1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5AF552DF-B261-454C-9A61-ED2BC6EFFCE1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5AF552DF-B261-454C-9A61-ED2BC6EFFCE1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B6DA3902-4ACB-434A-9AED-1C48D98BB92D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B6DA3902-4ACB-434A-9AED-1C48D98BB92D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B6DA3902-4ACB-434A-9AED-1C48D98BB92D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B6DA3902-4ACB-434A-9AED-1C48D98BB92D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {E644FF81-F03D-4C2D-891D-EEAF0017C7CC}
+	EndGlobalSection
+EndGlobal
