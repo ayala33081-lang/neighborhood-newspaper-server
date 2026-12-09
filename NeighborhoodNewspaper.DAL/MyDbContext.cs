@@ -28,6 +28,24 @@ namespace NeighborhoodNewspaper.DAL
         public DbSet<IssuePlacement> IssuePlacements { get; set; }
         public DbSet<BillingDocument> BillingDocuments { get; set; }
         public DbSet<BillingLine> BillingLines { get; set; }
+
+
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            // ביטול מחיקה מדורגת בכל ה-FK (מונע שגיאת "multiple cascade paths" ב-SQL Server)
+            foreach (var fk in modelBuilder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
+                fk.DeleteBehavior = DeleteBehavior.Restrict;
+
+            // דיוק לשדות כסף
+            modelBuilder.Entity<Ad>().Property(a => a.ActualPrice).HasPrecision(18, 2);
+            modelBuilder.Entity<PriceRate>().Property(p => p.Price).HasPrecision(18, 2);
+            modelBuilder.Entity<BillingDocument>().Property(b => b.TotalAmount).HasPrecision(18, 2);
+            modelBuilder.Entity<BillingLine>().Property(b => b.Amount).HasPrecision(18, 2);
+            modelBuilder.Entity<AdSize>().Property(s => s.PageFraction).HasPrecision(18, 2);
+        }
     }
 
 }

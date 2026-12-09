@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace NeighborhoodNewspaper.DAL
 {
@@ -18,5 +19,13 @@ namespace NeighborhoodNewspaper.DAL
         public string Path { get; set; } = string.Empty;
         public string MimeType { get; set; } = string.Empty;
         public long Size { get; set; }
+        [ForeignKey(nameof(UploadedBy))]
+        public User UploadedByUser { get; set; } = null!;
+
+        [ForeignKey(nameof(AdId))]
+        public Ad? Ad { get; set; }
+
+        [ForeignKey(nameof(MessageId))]
+        public Message? Message { get; set; }
     }
 }
