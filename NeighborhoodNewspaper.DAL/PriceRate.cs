@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+
 namespace NeighborhoodNewspaper.DAL
 {
     public class PriceRate
@@ -18,5 +19,10 @@ namespace NeighborhoodNewspaper.DAL
         [Column(TypeName = "decimal(18,2)")]
         public decimal Price { get; set; }
         public DateTime EffectiveFrom { get; set; }
+        [ForeignKey(nameof(SizeId))]
+        public AdSize Size { get; set; } = null!;
+
+        [ForeignKey(nameof(PlacementId))]
+        public Placement Placement { get; set; } = null!;
     }
 }

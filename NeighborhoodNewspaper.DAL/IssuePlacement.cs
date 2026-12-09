@@ -1,4 +1,6 @@
-﻿namespace NeighborhoodNewspaper.DAL;
+﻿using System.ComponentModel.DataAnnotations.Schema;
+
+namespace NeighborhoodNewspaper.DAL;
 
 public class IssuePlacement
 {
@@ -8,4 +10,9 @@ public class IssuePlacement
     public int PageNumber { get; set; }
     public string PositionOnPage { get; set; } = string.Empty;
     public bool IsManual { get; set; }
+    [ForeignKey(nameof(IssueId))]
+    public Issue Issue { get; set; } = null!;
+
+    [ForeignKey(nameof(AdId))]
+    public Ad Ad { get; set; } = null!;
 }

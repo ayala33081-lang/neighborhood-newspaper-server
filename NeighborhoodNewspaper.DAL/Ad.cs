@@ -22,5 +22,24 @@ namespace NeighborhoodNewspaper.DAL
         [Column(TypeName = "decimal(18,2)")]
         public decimal ActualPrice { get; set; }
         public bool IsFiller { get; set; }
+        [ForeignKey(nameof(CustomerId))]
+        public CustomerProfile? Customer { get; set; }
+
+        [ForeignKey(nameof(SizeId))]
+        public AdSize Size { get; set; } = null!;
+
+        [ForeignKey(nameof(PreferredPlacementId))]
+        public Placement PreferredPlacement { get; set; } = null!;
+
+        [ForeignKey(nameof(SourceAdId))]
+        public Ad? SourceAd { get; set; }
+
+        public ICollection<Ad> DerivedAds { get; set; } = new List<Ad>();
+        public ICollection<AdStatusHistory> StatusHistory { get; set; } = new List<AdStatusHistory>();
+        public ICollection<FileRecord> Files { get; set; } = new List<FileRecord>();
+        public ICollection<DesignTask> DesignTasks { get; set; } = new List<DesignTask>();
+        public ICollection<MessageThread> Threads { get; set; } = new List<MessageThread>();
+        public ICollection<IssuePlacement> IssuePlacements { get; set; } = new List<IssuePlacement>();
+        public ICollection<BillingLine> BillingLines { get; set; } = new List<BillingLine>();
     }
 }

@@ -1,4 +1,6 @@
-﻿namespace NeighborhoodNewspaper.DAL;
+﻿using System.ComponentModel.DataAnnotations.Schema;
+
+namespace NeighborhoodNewspaper.DAL;
 
 public class BillingLine
 {
@@ -7,4 +9,9 @@ public class BillingLine
     public int AdId { get; set; }
     public string Description { get; set; } = string.Empty;
     public decimal Amount { get; set; }
+    [ForeignKey(nameof(BillingDocumentId))]
+    public BillingDocument BillingDocument { get; set; } = null!;
+
+    [ForeignKey(nameof(AdId))]
+    public Ad Ad { get; set; } = null!;
 }

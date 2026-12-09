@@ -1,4 +1,6 @@
-﻿namespace NeighborhoodNewspaper.DAL;
+﻿using System.ComponentModel.DataAnnotations.Schema;
+
+namespace NeighborhoodNewspaper.DAL;
 
 public class DesignTask
 {
@@ -9,4 +11,12 @@ public class DesignTask
     public string Style { get; set; } = string.Empty;
     public DateTime DueDate { get; set; }
     public string Status { get; set; } = string.Empty;
+    [ForeignKey(nameof(AdId))]
+    public Ad Ad { get; set; } = null!;
+
+    [ForeignKey(nameof(DesignerId))]
+    public User Designer { get; set; } = null!;
+
+    public ICollection<DesignVersion> Versions { get; set; } = new List<DesignVersion>();
+    public ICollection<MessageThread> Threads { get; set; } = new List<MessageThread>();
 }
