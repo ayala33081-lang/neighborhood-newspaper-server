@@ -15,13 +15,16 @@ namespace NeighborhoodNewspaper.DAL
         public int? CustomerId { get; set; }             // FK -> CustomerProfiles
         public int SizeId { get; set; }                  // FK -> AdSizes
         public int? PreferredPlacementId { get; set; }   // FK -> Placements
-        public int? SourceAdId { get; set; }             // FK -> Ads 
+        public int? SourceAdId { get; set; }             // FK -> Ads
         public string Track { get; set; } = string.Empty;
         public string Text { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
+
         [Column(TypeName = "decimal(18,2)")]
         public decimal ActualPrice { get; set; }
         public bool IsFiller { get; set; }
+
+        // ---------- Navigation Properties ----------
         [ForeignKey(nameof(CustomerId))]
         public CustomerProfile? Customer { get; set; }
 
@@ -29,7 +32,7 @@ namespace NeighborhoodNewspaper.DAL
         public AdSize Size { get; set; } = null!;
 
         [ForeignKey(nameof(PreferredPlacementId))]
-        public Placement PreferredPlacement { get; set; } = null!;
+        public Placement? PreferredPlacement { get; set; }
 
         [ForeignKey(nameof(SourceAdId))]
         public Ad? SourceAd { get; set; }
