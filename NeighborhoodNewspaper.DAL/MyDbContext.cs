@@ -10,8 +10,15 @@ namespace NeighborhoodNewspaper.DAL
     public class MyDbContext : DbContext
     {
         public MyDbContext(DbContextOptions<MyDbContext> options) : base(options) { }
-       // מירי:!!
-        // מירי : בענף שלך תמחקי את שתי השורות האלו שלא יהיה לנו בעיות במיזוגים
-        // כאן כל אחת תוסיף בענף שלה את שורות ה-DbSet של הטבלאות שלה
+        public DbSet<DesignTask> DesignTasks { get; set; }
+        public DbSet<DesignVersion> DesignVersions { get; set; }
+        public DbSet<DesignReview> DesignReviews { get; set; }
+        public DbSet<MessageThread> Threads { get; set; }
+        public DbSet<Message> Messages { get; set; }
+        public DbSet<Issue> Issues { get; set; }
+        public DbSet<IssuePlacement> IssuePlacements { get; set; }
+        public DbSet<BillingDocument> BillingDocuments { get; set; }
+        public DbSet<BillingLine> BillingLines { get; set; }
     }
+
 }
