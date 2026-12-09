@@ -19,5 +19,15 @@ namespace NeighborhoodNewspaper.DAL
         public DbSet<Placement> Placements { get; set; }
         public DbSet<PriceRate> PriceRates { get; set; }
         public DbSet<Notification> Notifications { get; set; }
+        public DbSet<DesignTask> DesignTasks { get; set; }
+        public DbSet<DesignVersion> DesignVersions { get; set; }
+        public DbSet<DesignReview> DesignReviews { get; set; }
+        public DbSet<MessageThread> Threads { get; set; }
+        public DbSet<Message> Messages { get; set; }
+        public DbSet<Issue> Issues { get; set; }
+        public DbSet<IssuePlacement> IssuePlacements { get; set; }
+        public DbSet<BillingDocument> BillingDocuments { get; set; }
+        public DbSet<BillingLine> BillingLines { get; set; }
     }
+
 }
