@@ -16,7 +16,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\NeighborhoodNewspaper.BLL\NeighborhoodNewspaper.BLL.csproj" />
     <ProjectReference Include="..\NeighborhoodNewspaper.DAL\NeighborhoodNewspaper.DAL.csproj" />
+    <ProjectReference Include="..\NeighborhoodNewspaper.DTO\NeighborhoodNewspaper.DTO.csproj" />
   </ItemGroup>
 
 </Project>
