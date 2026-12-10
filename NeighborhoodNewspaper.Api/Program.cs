@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
+using NeighborhoodNewspaper.BLL.Services;
 using NeighborhoodNewspaper.DAL;
 using NeighborhoodNewspaper.DAL.Repositories;
+
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddScoped<IAdSizeRepository, AdSizeRepository>();
@@ -21,6 +23,22 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddDbContext<MyDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// ----- Part B: Services -----
+builder.Services.AddScoped<IAdSizeService, AdSizeService>();
+builder.Services.AddScoped<IPlacementService, PlacementService>();
+builder.Services.AddScoped<IPriceRateService, PriceRateService>();
+builder.Services.AddScoped<IIssueService, IssueService>();
+builder.Services.AddScoped<IIssuePlacementService, IssuePlacementService>();
+builder.Services.AddScoped<IBillingDocumentService, BillingDocumentService>();
+builder.Services.AddScoped<IBillingLineService, BillingLineService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+
+// ----- AutoMapper -----
+builder.Services.AddAutoMapper(cfg =>
+{
+    cfg.AddProfile<NeighborhoodNewspaper.BLL.Mapping.PartBProfile>();
+});
 
 var app = builder.Build();
 
