@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace NeighborhoodNewspaper.DAL
+namespace NeighborhoodNewspaper.DAL.Repositories
 {
     public interface IFileRepository
     {

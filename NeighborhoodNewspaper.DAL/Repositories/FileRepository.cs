@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 
 
-namespace NeighborhoodNewspaper.DAL
+namespace NeighborhoodNewspaper.DAL.Repositories
 {
     public class FileRepository : IFileRepository
     {
