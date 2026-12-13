@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.14.37906.3 d17.14
+# Visual Studio Version 18
+VisualStudioVersion = 18.10.12224.181 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NeighborhoodNewspaper.Api", "NeighborhoodNewspaper.Api.csproj", "{5AF552DF-B261-454C-9A61-ED2BC6EFFCE1}"
 	ProjectSection(ProjectDependencies) = postProject
@@ -9,6 +9,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NeighborhoodNewspaper.Api",
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NeighborhoodNewspaper.DAL", "..\NeighborhoodNewspaper.DAL\NeighborhoodNewspaper.DAL.csproj", "{B6DA3902-4ACB-434A-9AED-1C48D98BB92D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NeighborhoodNewspaper.DTO", "..\NeighborhoodNewspaper.DTO\NeighborhoodNewspaper.DTO.csproj", "{71AD1898-F129-40A5-B6D2-B9741516F3AE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NeighborhoodNewspaper.BLL", "..\NeighborhoodNewspaper.BLL\NeighborhoodNewspaper.BLL.csproj", "{C378058C-830F-4758-8978-B8EC4171C9E5}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -24,6 +28,14 @@ Global
 		{B6DA3902-4ACB-434A-9AED-1C48D98BB92D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B6DA3902-4ACB-434A-9AED-1C48D98BB92D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B6DA3902-4ACB-434A-9AED-1C48D98BB92D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{71AD1898-F129-40A5-B6D2-B9741516F3AE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{71AD1898-F129-40A5-B6D2-B9741516F3AE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{71AD1898-F129-40A5-B6D2-B9741516F3AE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{71AD1898-F129-40A5-B6D2-B9741516F3AE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C378058C-830F-4758-8978-B8EC4171C9E5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C378058C-830F-4758-8978-B8EC4171C9E5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C378058C-830F-4758-8978-B8EC4171C9E5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C378058C-830F-4758-8978-B8EC4171C9E5}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
