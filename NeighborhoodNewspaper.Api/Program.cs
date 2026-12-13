@@ -23,6 +23,9 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddDbContext<MyDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+// ----- Part A: Services -----
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<ICustomerProfileService, CustomerProfileService>();
 
 // ----- Part B: Services -----
 builder.Services.AddScoped<IAdSizeService, AdSizeService>();
@@ -37,8 +40,11 @@ builder.Services.AddScoped<INotificationService, NotificationService>();
 // ----- AutoMapper -----
 builder.Services.AddAutoMapper(cfg =>
 {
+    cfg.AddProfile<NeighborhoodNewspaper.BLL.Mapping.PartAProfile>();
     cfg.AddProfile<NeighborhoodNewspaper.BLL.Mapping.PartBProfile>();
 });
+
+
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IAdRepository, AdRepository>();
