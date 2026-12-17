@@ -26,7 +26,11 @@ builder.Services.AddDbContext<MyDbContext>(options =>
 // ----- Part A: Services -----
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ICustomerProfileService, CustomerProfileService>();
-
+builder.Services.AddScoped<IAdService, AdService>();
+builder.Services.AddScoped<IAdStatusHistoryService, AdStatusHistoryService>();
+builder.Services.AddScoped<IFileService, FileService>();
+builder.Services.AddScoped<IThreadService, ThreadService>();
+builder.Services.AddScoped<IMessageService, MessageService>();
 // ----- Part B: Services -----
 builder.Services.AddScoped<IAdSizeService, AdSizeService>();
 builder.Services.AddScoped<IPlacementService, PlacementService>();
