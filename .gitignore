@@ -424,6 +424,5 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
-/Uploads
-
+Uploads/
 appsettings.Development.json
