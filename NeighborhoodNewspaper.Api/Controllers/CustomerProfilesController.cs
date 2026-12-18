@@ -1,11 +1,16 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using NeighborhoodNewspaper.BLL.Services;
 using NeighborhoodNewspaper.DTO;
+using NeighborhoodNewspaper.Api.Filters;
 
 namespace NeighborhoodNewspaper.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[ApiController]
+[Route("api/[controller]")]
+[TypeFilter(typeof(BusinessRuleExceptionFilter))]
+public class UsersController : ControllerBase
 public class CustomerProfilesController : ControllerBase
 {
     private readonly ICustomerProfileService _service;

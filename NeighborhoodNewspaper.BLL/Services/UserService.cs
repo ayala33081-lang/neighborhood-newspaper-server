@@ -43,6 +43,11 @@ public class UserService : IUserService
     // משתמש חדש תמיד נוצר כלקוח (התפקיד נקבע ב-Repository)
     public async Task<UserDto> CreateCustomerAsync(UserPostDto dto)
     {
+        var existing = await _repository.GetByGoogleIdAsync(dto.GoogleId)
+                       ?? await _repository.GetByEmailAsync(dto.Email);
+        if (existing != null)
+            throw new BusinessRuleException("משתמש עם אותו חשבון Google או אימייל כבר קיים.");
+
         var user = _mapper.Map<User>(dto);
         var created = await _repository.CreateCustomerAsync(user);
         return _mapper.Map<UserDto>(created);

@@ -36,6 +36,9 @@ public class CustomerProfileService : ICustomerProfileService
 
     public async Task<CustomerProfileDto> AddAsync(CustomerProfilePostDto dto)
     {
+        if (await _repository.GetByUserIdAsync(dto.UserId) != null)
+            throw new BusinessRuleException("ללקוח הזה כבר יש פרופיל.");
+
         var profile = _mapper.Map<CustomerProfile>(dto);   // IsRegular = false כברירת מחדל
         var created = await _repository.AddAsync(profile);
         return _mapper.Map<CustomerProfileDto>(created);
