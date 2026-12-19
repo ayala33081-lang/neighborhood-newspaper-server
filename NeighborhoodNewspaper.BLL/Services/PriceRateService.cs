@@ -46,6 +46,10 @@ public class PriceRateService : IPriceRateService
         var existing = await _repository.GetByIdAsync(id);
         if (existing == null) return false;
 
+        // תעריף שכבר בתוקף לא משתנה, ואי אפשר להקדים תעריף לעבר
+        var now = DateTime.UtcNow;
+        if (existing.EffectiveFrom <= now || dto.EffectiveFrom <= now) return false;
+
         existing.CustomerType = dto.CustomerType;
         existing.Price = dto.Price;
         existing.EffectiveFrom = dto.EffectiveFrom;

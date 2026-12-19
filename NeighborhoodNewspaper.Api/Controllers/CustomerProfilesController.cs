@@ -7,10 +7,7 @@ namespace NeighborhoodNewspaper.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[ApiController]
-[Route("api/[controller]")]
 [TypeFilter(typeof(BusinessRuleExceptionFilter))]
-public class UsersController : ControllerBase
 public class CustomerProfilesController : ControllerBase
 {
     private readonly ICustomerProfileService _service;
