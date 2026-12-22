@@ -2,6 +2,8 @@
 using NeighborhoodNewspaper.BLL.Services;
 using NeighborhoodNewspaper.DTO;
 using NeighborhoodNewspaper.Api.Filters;
+using NeighborhoodNewspaper.Api.Extensions;
+using NeighborhoodNewspaper.Api.Models;
 
 namespace NeighborhoodNewspaper.Api.Controllers;
 
@@ -52,6 +54,62 @@ public class CustomerProfilesController : ControllerBase
     {
         var profile = await _service.SetRegularAsync(id, isRegular);
         return profile == null ? NotFound() : Ok(profile);
+    }
+
+    // יצירת פרופיל עם לוגו (טופס multipart)
+    [HttpPost("with-logo")]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(6 * 1024 * 1024)]
+    public async Task<ActionResult<CustomerProfileWithLogoDto>> PostWithLogo([FromForm] CustomerProfileWithLogoRequest request)
+    {
+        if (request.Logo.Length == 0)
+            return BadRequest("הקובץ ריק.");
+
+        var dto = new CustomerProfilePostDto { UserId = request.UserId, BusinessName = request.BusinessName };
+
+        await using var stream = request.Logo.OpenReadStream();
+        var created = await _service.AddWithLogoAsync(dto, new ImageUpload(stream, request.Logo.FileName));
+
+        created.LogoUrl = this.FileDownloadUrl(created.LogoFileId);
+        return CreatedAtAction(nameof(GetWithLogo), new { id = created.CustomerId }, created);
+    }
+
+    // החלפת הלוגו של לקוח קיים
+    [HttpPut("{id:int}/logo")]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(6 * 1024 * 1024)]
+    public async Task<ActionResult<CustomerProfileWithLogoDto>> PutLogo(int id, [FromForm] LogoUploadRequest request)
+    {
+        if (request.Logo.Length == 0)
+            return BadRequest("הקובץ ריק.");
+
+        await using var stream = request.Logo.OpenReadStream();
+        var profile = await _service.SetLogoAsync(id, new ImageUpload(stream, request.Logo.FileName));
+        if (profile == null) return NotFound();
+
+        profile.LogoUrl = this.FileDownloadUrl(profile.LogoFileId);
+        return Ok(profile);
+    }
+
+    [HttpGet("{id:int}/with-logo")]
+    public async Task<ActionResult<CustomerProfileWithLogoDto>> GetWithLogo(int id)
+    {
+        var profile = await _service.GetWithLogoByIdAsync(id);
+        if (profile == null) return NotFound();
+
+        profile.LogoUrl = this.FileDownloadUrl(profile.LogoFileId);
+        return Ok(profile);
+    }
+
+    // מסך "פרופיל עסק": הפרופיל של המשתמש המחובר, עם הלוגו
+    [HttpGet("by-user/{userId:int}/with-logo")]
+    public async Task<ActionResult<CustomerProfileWithLogoDto>> GetWithLogoByUser(int userId)
+    {
+        var profile = await _service.GetWithLogoByUserIdAsync(userId);
+        if (profile == null) return NotFound();
+
+        profile.LogoUrl = this.FileDownloadUrl(profile.LogoFileId);
+        return Ok(profile);
     }
 
     [HttpDelete("{id}")]

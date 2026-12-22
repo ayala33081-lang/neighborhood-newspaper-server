@@ -14,6 +14,7 @@ public class MessageService : IMessageService
     private readonly IThreadRepository _threads;
     private readonly IUserRepository _users;
     private readonly INotificationService _notifications;
+    private readonly IFileService _files;
     private readonly IMapper _mapper;
 
     public MessageService(
@@ -21,6 +22,7 @@ public class MessageService : IMessageService
         IThreadRepository threads,
         IUserRepository users,
         INotificationService notifications,
+        IFileService files,
         IMapper mapper)
     {
         _messages = messages;
@@ -59,7 +61,26 @@ public class MessageService : IMessageService
         var full = await _messages.GetByIdAsync(created.MessageId);
         return _mapper.Map<MessageDto>(full);
     }
+    // הודעה עם תמונה מצורפת. null = השרשור לא קיים
+    public async Task<MessageDto?> AddWithImageAsync(MessagePostDto dto, ImageUpload image)
+    {
+        var validated = await ImageValidator.ValidateAsync(image);
+        await using var content = validated.Content;
 
+        var created = await AddAsync(dto);
+        if (created == null) return null;
+
+        await _files.UploadAsync(new FilePostDto
+        {
+            UploadedBy = dto.SenderId,
+            MessageId = created.MessageId,
+            FileName = Path.GetFileName(image.FileName),
+            MimeType = validated.MimeType,
+            Size = content.Length
+        }, content);
+
+        return await GetByIdAsync(created.MessageId);
+    }
     public async Task<bool> UpdateAsync(int id, MessageUpdateDto dto)
     {
         var existing = await _messages.GetByIdAsync(id);

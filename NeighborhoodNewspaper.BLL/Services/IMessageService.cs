@@ -15,4 +15,5 @@ public interface IMessageService
     Task<int> MarkThreadAsReadAsync(int threadId, int readerUserId);
     Task<int> CountUnreadByThreadAsync(int threadId, int userId);
     Task<int> CountUnreadForCustomerAsync(int customerId, int userId);
+    Task<MessageDto?> AddWithImageAsync(MessagePostDto dto, ImageUpload image);
 }

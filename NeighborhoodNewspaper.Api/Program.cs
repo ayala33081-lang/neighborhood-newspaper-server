@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using NeighborhoodNewspaper.BLL.Services;
 using NeighborhoodNewspaper.DAL;
 using NeighborhoodNewspaper.DAL.Repositories;
+using NeighborhoodNewspaper.BLL.Storage;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -57,6 +58,14 @@ builder.Services.AddScoped<IThreadRepository, ThreadRepository>();
 builder.Services.AddScoped<IMessageRepository, MessageRepository>();
 builder.Services.AddScoped<ICustomerProfileRepository, CustomerProfileRepository>();
 builder.Services.AddScoped<IAdStatusHistoryRepository, AdStatusHistoryRepository>();
+
+// ----- File storage: מקומי היום. במעבר לענן מחליפים רק את הרישום של IFileStorage -----
+var storageRoot = builder.Configuration["Storage:RootPath"];
+if (string.IsNullOrWhiteSpace(storageRoot))
+    storageRoot = Path.Combine(builder.Environment.ContentRootPath, "Uploads");
+
+builder.Services.AddSingleton(new FileStorageOptions { RootPath = storageRoot });
+builder.Services.AddSingleton<IFileStorage, LocalFileStorage>();
 
 var app = builder.Build();
 

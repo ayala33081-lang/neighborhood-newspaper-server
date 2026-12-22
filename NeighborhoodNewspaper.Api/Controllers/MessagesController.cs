@@ -2,6 +2,8 @@
 using NeighborhoodNewspaper.Api.Filters;
 using NeighborhoodNewspaper.BLL.Services;
 using NeighborhoodNewspaper.DTO;
+using NeighborhoodNewspaper.Api.Extensions;
+using NeighborhoodNewspaper.Api.Models;
 
 namespace NeighborhoodNewspaper.Api.Controllers;
 
@@ -25,13 +27,19 @@ public class MessagesController : ControllerBase
     public async Task<ActionResult<MessageDto>> GetById(int id)
     {
         var message = await _service.GetByIdAsync(id);
-        return message == null ? NotFound() : Ok(message);
+        if (message == null) return NotFound();
+
+        SetFileUrls(message);
+        return Ok(message);
     }
 
     [HttpGet("by-thread/{threadId:int}")]
     public async Task<ActionResult<List<MessageDto>>> GetByThread(int threadId)
-        => Ok(await _service.GetByThreadIdAsync(threadId));
-
+    {
+        var messages = await _service.GetByThreadIdAsync(threadId);
+        messages.ForEach(SetFileUrls);
+        return Ok(messages);
+    }
     // שליחת הודעה. 404 אם השרשור לא קיים
     [HttpPost]
     public async Task<ActionResult<MessageDto>> Post(MessagePostDto dto)
@@ -40,6 +48,30 @@ public class MessagesController : ControllerBase
         return created == null
             ? NotFound()
             : CreatedAtAction(nameof(GetById), new { id = created.MessageId }, created);
+    }
+
+    // שליחת הודעה עם תמונה מצורפת. 404 אם השרשור לא קיים
+    [HttpPost("with-image")]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(6 * 1024 * 1024)]
+    public async Task<ActionResult<MessageDto>> PostWithImage([FromForm] MessageWithImageRequest request)
+    {
+        if (request.Image.Length == 0)
+            return BadRequest("הקובץ ריק.");
+
+        var dto = new MessagePostDto
+        {
+            ThreadId = request.ThreadId,
+            SenderId = request.SenderId,
+            Body = request.Body ?? string.Empty
+        };
+
+        await using var stream = request.Image.OpenReadStream();
+        var created = await _service.AddWithImageAsync(dto, new ImageUpload(stream, request.Image.FileName));
+        if (created == null) return NotFound();
+
+        SetFileUrls(created);
+        return CreatedAtAction(nameof(GetById), new { id = created.MessageId }, created);
     }
 
     [HttpPut("{id:int}")]
@@ -74,4 +106,11 @@ public class MessagesController : ControllerBase
     [HttpGet("unread-count/by-customer/{customerId:int}")]
     public async Task<ActionResult<int>> CountUnreadForCustomer(int customerId, [FromQuery] int userId)
         => Ok(await _service.CountUnreadForCustomerAsync(customerId, userId));
+
+    private void SetFileUrls(MessageDto message)
+    {
+        foreach (var file in message.Files)
+            file.DownloadUrl = this.FileDownloadUrl(file.FileId);
+    }
+
 }
