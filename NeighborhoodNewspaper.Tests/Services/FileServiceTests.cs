@@ -1,6 +1,7 @@
 using AutoMapper;
 using Moq;
 using NeighborhoodNewspaper.BLL.Services;
+using NeighborhoodNewspaper.BLL.Storage;
 using NeighborhoodNewspaper.DAL;
 using NeighborhoodNewspaper.DAL.Repositories;
 using NeighborhoodNewspaper.DTO;
@@ -11,7 +12,7 @@ namespace NeighborhoodNewspaper.Tests.Services;
 public class FileServiceTests
 {
     private static FileService Create(Mock<IUserRepository>? users = null, Mock<IAdRepository>? ads = null, Mock<IMessageRepository>? messages = null)
-        => new(new Mock<IFileRepository>().Object, (users ?? new()).Object, (ads ?? new()).Object, (messages ?? new()).Object, new Mock<IMapper>().Object);
+        => new(new Mock<IFileRepository>().Object, (users ?? new()).Object, (ads ?? new()).Object, (messages ?? new()).Object, new Mock<IFileStorage>().Object, new Mock<IMapper>().Object);
 
     [Fact]
     public async Task UploadAsync_WhenBothTargetsSet_ThrowsBeforeValidation()

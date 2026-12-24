@@ -29,6 +29,7 @@ public class MessageService : IMessageService
         _threads = threads;
         _users = users;
         _notifications = notifications;
+        _files = files;
         _mapper = mapper;
     }
 

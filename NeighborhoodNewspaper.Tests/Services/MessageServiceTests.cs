@@ -11,7 +11,7 @@ namespace NeighborhoodNewspaper.Tests.Services;
 public class MessageServiceTests
 {
     private static MessageService Create(Mock<IMessageRepository> messages, Mock<IThreadRepository> threads, Mock<IUserRepository> users, Mock<INotificationService> notifications, Mock<IMapper>? mapper = null)
-        => new(messages.Object, threads.Object, users.Object, notifications.Object, (mapper ?? new()).Object);
+        => new(messages.Object, threads.Object, users.Object, notifications.Object, new Mock<IFileService>().Object, (mapper ?? new()).Object);
 
     [Fact]
     public async Task AddAsync_WhenThreadMissing_ReturnsNullWithoutSending()

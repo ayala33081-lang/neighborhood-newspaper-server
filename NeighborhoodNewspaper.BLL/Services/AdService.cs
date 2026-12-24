@@ -55,6 +55,7 @@ public class AdService : IAdService
         _users = users;
         _priceService = priceService;
         _notifications = notifications;
+        _files = files;
         _mapper = mapper;
     }
 
