@@ -44,5 +44,18 @@ public class PartAProfile : Profile
             .ForMember(d => d.SenderName, o => o.MapFrom(s => s.Sender.FullName));
         CreateMap<MessagePostDto, Message>();
         CreateMap<MessageUpdateDto, Message>();
+
+        // מודעה עם תמונה: התמונה היא הקובץ הראשון של המודעה מסוג image/*
+        CreateMap<Ad, AdWithImageDto>()
+            .ForMember(d => d.ImageFileId, o => o.MapFrom(s =>
+                s.Files.Where(f => f.MimeType.StartsWith("image/"))
+                       .OrderBy(f => f.FileId)
+                       .Select(f => (int?)f.FileId)
+                       .FirstOrDefault()))
+            .ForMember(d => d.ImageUrl, o => o.Ignore());
+
+        // פרופיל עם לוגו
+        CreateMap<CustomerProfile, CustomerProfileWithLogoDto>()
+            .ForMember(d => d.LogoUrl, o => o.Ignore());
     }
 }

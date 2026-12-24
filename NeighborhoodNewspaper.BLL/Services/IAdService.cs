@@ -17,4 +17,6 @@ public interface IAdService
     Task<AdDto?> ApproveAsync(int adId, int changedBy);
     Task<AdDto?> RejectAsync(int adId, AdRejectDto dto, int changedBy);
     Task<bool> DeleteAsync(int id);
+    Task<AdWithImageDto> SubmitWithImageAsync(AdPostDto dto, ImageUpload image);
+    Task<AdWithImageDto?> GetWithImageByIdAsync(int id);
 }
