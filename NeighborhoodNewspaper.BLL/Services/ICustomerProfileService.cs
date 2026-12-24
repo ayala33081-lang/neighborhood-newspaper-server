@@ -11,4 +11,10 @@ public interface ICustomerProfileService
     Task<bool> UpdateAsync(int id, CustomerProfileUpdateDto dto);
     Task<CustomerProfileDto?> SetRegularAsync(int id, bool isRegular);
     Task<bool> DeleteAsync(int id);
+
+    // לוגו
+    Task<CustomerProfileWithLogoDto?> GetWithLogoByIdAsync(int id);
+    Task<CustomerProfileWithLogoDto?> GetWithLogoByUserIdAsync(int userId);
+    Task<CustomerProfileWithLogoDto> AddWithLogoAsync(CustomerProfilePostDto dto, ImageUpload logo);
+    Task<CustomerProfileWithLogoDto?> SetLogoAsync(int customerId, ImageUpload logo);
 }

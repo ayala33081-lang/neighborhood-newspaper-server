@@ -2,6 +2,8 @@
 using NeighborhoodNewspaper.Api.Filters;
 using NeighborhoodNewspaper.BLL.Services;
 using NeighborhoodNewspaper.DTO;
+using NeighborhoodNewspaper.Api.Extensions;
+using NeighborhoodNewspaper.Api.Models;
 
 namespace NeighborhoodNewspaper.Api.Controllers;
 
@@ -66,6 +68,41 @@ public class AdsController : ControllerBase
         return created == null
             ? NotFound()
             : CreatedAtAction(nameof(GetById), new { id = created.AdId }, created);
+    }
+
+    // הגשת מודעה עם תמונה (טופס multipart). הבדיקות עצמן ב-Service
+    [HttpPost("with-image")]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(6 * 1024 * 1024)]   // תמונה עד 5MB + שדות הטופס
+    public async Task<ActionResult<AdWithImageDto>> PostWithImage([FromForm] AdWithImageUploadRequest request)
+    {
+        if (request.Image.Length == 0)
+            return BadRequest("הקובץ ריק.");
+
+        var dto = new AdPostDto
+        {
+            CustomerId = request.CustomerId,
+            SizeId = request.SizeId,
+            PreferredPlacementId = request.PreferredPlacementId,
+            Text = request.Text
+        };
+
+        await using var stream = request.Image.OpenReadStream();
+        var created = await _service.SubmitWithImageAsync(dto, new ImageUpload(stream, request.Image.FileName));
+
+        created.ImageUrl = this.FileDownloadUrl(created.ImageFileId);
+        return CreatedAtAction(nameof(GetWithImage), new { id = created.AdId }, created);
+    }
+
+    // החזרת המודעה עם כתובת התמונה. התמונה עצמה נטענת מ-GET api/Files/{id}/download
+    [HttpGet("{id:int}/with-image")]
+    public async Task<ActionResult<AdWithImageDto>> GetWithImage(int id)
+    {
+        var ad = await _service.GetWithImageByIdAsync(id);
+        if (ad == null) return NotFound();
+
+        ad.ImageUrl = this.FileDownloadUrl(ad.ImageFileId);
+        return Ok(ad);
     }
 
     [HttpPut("{id:int}")]

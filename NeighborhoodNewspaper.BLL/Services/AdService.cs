@@ -32,6 +32,7 @@ public class AdService : IAdService
     private readonly IUserRepository _users;
     private readonly IPriceRateService _priceService;
     private readonly INotificationService _notifications;
+    private readonly IFileService _files;
     private readonly IMapper _mapper;
 
     public AdService(
@@ -43,6 +44,7 @@ public class AdService : IAdService
         IUserRepository users,
         IPriceRateService priceService,
         INotificationService notifications,
+        IFileService files,
         IMapper mapper)
     {
         _ads = ads;
@@ -53,6 +55,7 @@ public class AdService : IAdService
         _users = users;
         _priceService = priceService;
         _notifications = notifications;
+        _files = files;
         _mapper = mapper;
     }
 
@@ -202,6 +205,35 @@ public class AdService : IAdService
 
     public async Task<bool> DeleteAsync(int id)
         => await _ads.DeleteAsync(id);
+
+    // ---------- מודעה עם תמונה ----------
+
+    // הבדיקות (תמונה, לקוח, מחיר) קורות לפני כל כתיבה. אחרי יצירת המודעה התמונה נשמרת כקובץ שלה
+    public async Task<AdWithImageDto> SubmitWithImageAsync(AdPostDto dto, ImageUpload image)
+    {
+        var validated = await ImageValidator.ValidateAsync(image);
+        await using var content = validated.Content;
+
+        var customer = await GetCustomerOrThrowAsync(dto.CustomerId);
+        var created = await SubmitAsync(dto);
+
+        await _files.UploadAsync(new FilePostDto
+        {
+            UploadedBy = customer.UserId,
+            AdId = created.AdId,
+            FileName = Path.GetFileName(image.FileName),
+            MimeType = validated.MimeType,
+            Size = content.Length
+        }, content);
+
+        return (await GetWithImageByIdAsync(created.AdId))!;
+    }
+
+    public async Task<AdWithImageDto?> GetWithImageByIdAsync(int id)
+    {
+        var ad = await _ads.GetByIdAsync(id);
+        return ad == null ? null : _mapper.Map<AdWithImageDto>(ad);
+    }
 
     // ---------- עזרים פרטיים ----------
 

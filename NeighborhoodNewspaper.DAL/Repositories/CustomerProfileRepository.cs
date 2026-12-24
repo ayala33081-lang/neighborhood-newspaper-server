@@ -86,5 +86,17 @@ namespace NeighborhoodNewspaper.DAL.Repositories
             await _context.SaveChangesAsync();
             return profile;
         }
+
+        // קביעת הלוגו של הלקוח (המפתח של הקובץ בטבלת Files)
+        public async Task<CustomerProfile?> SetLogoAsync(int customerId, int? logoFileId)
+        {
+            var profile = await _context.CustomerProfiles.FindAsync(customerId);
+            if (profile == null)
+                return null;
+
+            profile.LogoFileId = logoFileId;
+            await _context.SaveChangesAsync();
+            return profile;
+        }
     }
 }

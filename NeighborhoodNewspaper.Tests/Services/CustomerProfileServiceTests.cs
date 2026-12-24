@@ -15,7 +15,7 @@ public class CustomerProfileServiceTests
     {
         var repository = new Mock<ICustomerProfileRepository>();
         repository.Setup(r => r.GetByUserIdAsync(4)).ReturnsAsync(new CustomerProfile { UserId = 4 });
-        var service = new CustomerProfileService(repository.Object, new Mock<IMapper>().Object);
+        var service = new CustomerProfileService(repository.Object, new Mock<IFileService>().Object, new Mock<IMapper>().Object);
 
         await Assert.ThrowsAsync<BusinessRuleException>(() => service.AddAsync(new CustomerProfilePostDto { UserId = 4 }));
         repository.Verify(r => r.AddAsync(It.IsAny<CustomerProfile>()), Times.Never);
@@ -30,7 +30,7 @@ public class CustomerProfileServiceTests
         var expected = new CustomerProfileDto { CustomerId = 2, IsRegular = true };
         var mapper = new Mock<IMapper>();
         mapper.Setup(m => m.Map<CustomerProfileDto>(profile)).Returns(expected);
-        var service = new CustomerProfileService(repository.Object, mapper.Object);
+        var service = new CustomerProfileService(repository.Object, new Mock<IFileService>().Object, mapper.Object);
 
         Assert.Same(expected, await service.SetRegularAsync(2, true));
     }
@@ -40,7 +40,8 @@ public class CustomerProfileServiceTests
     {
         var repository = new Mock<ICustomerProfileRepository>();
         repository.Setup(r => r.SetRegularAsync(2, false)).ReturnsAsync((CustomerProfile?)null);
-        var service = new CustomerProfileService(repository.Object, new Mock<IMapper>().Object);
+        var service = new CustomerProfileService(repository.Object, new Mock<IFileService>().Object, new Mock<IMapper>().Object);
+
         Assert.Null(await service.SetRegularAsync(2, false));
     }
 }

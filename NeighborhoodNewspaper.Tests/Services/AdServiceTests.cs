@@ -22,7 +22,7 @@ public class AdServiceTests
         Mock<IMapper>? mapper = null)
         => new(ads.Object, customers.Object, (history ?? new()).Object, (threads ?? new()).Object,
             (messages ?? new()).Object, (users ?? new()).Object, (prices ?? new()).Object,
-            (notifications ?? new()).Object, (mapper ?? new()).Object);
+            (notifications ?? new()).Object, new Mock<IFileService>().Object, (mapper ?? new()).Object);
 
     [Fact]
     public async Task SubmitAsync_WhenCustomerMissing_Throws()

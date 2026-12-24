@@ -8,11 +8,13 @@ namespace NeighborhoodNewspaper.BLL.Services;
 public class CustomerProfileService : ICustomerProfileService
 {
     private readonly ICustomerProfileRepository _repository;
+    private readonly IFileService _files;
     private readonly IMapper _mapper;
 
-    public CustomerProfileService(ICustomerProfileRepository repository, IMapper mapper)
+    public CustomerProfileService(ICustomerProfileRepository repository, IFileService files, IMapper mapper)
     {
         _repository = repository;
+        _files = files;
         _mapper = mapper;
     }
 
@@ -63,4 +65,71 @@ public class CustomerProfileService : ICustomerProfileService
 
     public async Task<bool> DeleteAsync(int id)
         => await _repository.DeleteAsync(id);
+
+    // ---------- לוגו ----------
+
+    public async Task<CustomerProfileWithLogoDto?> GetWithLogoByIdAsync(int id)
+    {
+        var profile = await _repository.GetByIdAsync(id);
+        return profile == null ? null : _mapper.Map<CustomerProfileWithLogoDto>(profile);
+    }
+
+    public async Task<CustomerProfileWithLogoDto?> GetWithLogoByUserIdAsync(int userId)
+    {
+        var profile = await _repository.GetByUserIdAsync(userId);
+        return profile == null ? null : _mapper.Map<CustomerProfileWithLogoDto>(profile);
+    }
+
+    // יצירת פרופיל עם לוגו. התמונה נבדקת לפני כל כתיבה
+    public async Task<CustomerProfileWithLogoDto> AddWithLogoAsync(CustomerProfilePostDto dto, ImageUpload logo)
+    {
+        var validated = await ImageValidator.ValidateAsync(logo);
+        await using var content = validated.Content;
+
+        var created = await AddAsync(dto);   // כולל בדיקת פרופיל כפול
+        var profile = (await _repository.GetByIdAsync(created.CustomerId))!;
+        await ApplyLogoAsync(profile, validated, logo.FileName);
+
+        return (await GetWithLogoByIdAsync(created.CustomerId))!;
+    }
+
+    // החלפת לוגו. null = הלקוח לא נמצא
+    public async Task<CustomerProfileWithLogoDto?> SetLogoAsync(int customerId, ImageUpload logo)
+    {
+        var validated = await ImageValidator.ValidateAsync(logo);
+        await using var content = validated.Content;
+
+        var profile = await _repository.GetByIdAsync(customerId);
+        if (profile == null) return null;
+
+        await ApplyLogoAsync(profile, validated, logo.FileName);
+        return await GetWithLogoByIdAsync(customerId);
+    }
+
+    // שומר את הלוגו החדש, מעדכן את הפרופיל, ומוחק את הלוגו הישן מהאחסון
+    private async Task ApplyLogoAsync(CustomerProfile profile, ValidatedImage image, string originalFileName)
+    {
+        var oldLogoId = profile.LogoFileId;
+
+        var file = await _files.UploadUnattachedAsync(new FilePostDto
+        {
+            UploadedBy = profile.UserId,
+            FileName = Path.GetFileName(originalFileName),
+            MimeType = image.MimeType,
+            Size = image.Content.Length
+        }, image.Content);
+
+        try
+        {
+            await _repository.SetLogoAsync(profile.CustomerId, file.FileId);
+        }
+        catch
+        {
+            await _files.DeleteAsync(file.FileId);
+            throw;
+        }
+
+        if (oldLogoId != null)
+            await _files.DeleteAsync(oldLogoId.Value);
+    }
 }

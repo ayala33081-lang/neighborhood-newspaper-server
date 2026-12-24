@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using NeighborhoodNewspaper.BLL.Storage;
 using NeighborhoodNewspaper.DAL;
 using NeighborhoodNewspaper.DAL.Repositories;
 using NeighborhoodNewspaper.DTO;
@@ -10,13 +11,11 @@ public class FileService : IFileService
     // סוגי קבצים וגודל מקסימלי טרם נקבעו בסיכום [פתוח #16]. כרגע 10MB
     private const long MaxFileSizeBytes = 10 * 1024 * 1024;
 
-    private static readonly string StorageRoot =
-        Path.Combine(Directory.GetCurrentDirectory(), "Uploads");
-
     private readonly IFileRepository _files;
     private readonly IUserRepository _users;
     private readonly IAdRepository _ads;
     private readonly IMessageRepository _messages;
+    private readonly IFileStorage _storage;
     private readonly IMapper _mapper;
 
     public FileService(
@@ -24,12 +23,14 @@ public class FileService : IFileService
         IUserRepository users,
         IAdRepository ads,
         IMessageRepository messages,
+        IFileStorage storage,
         IMapper mapper)
     {
         _files = files;
         _users = users;
         _ads = ads;
         _messages = messages;
+        _storage = storage;
         _mapper = mapper;
     }
 
@@ -48,59 +49,33 @@ public class FileService : IFileService
     public async Task<List<FileDto>> GetByMessageIdAsync(int messageId)
         => _mapper.Map<List<FileDto>>(await _files.GetByMessageIdAsync(messageId));
 
-    // העלאה: שמירת הקובץ בדיסק ואז רשומה ב-DB. אם ה-DB נכשל, הקובץ נמחק
+    // קובץ של מודעה או של הודעה (בדיוק אחד מהם)
     public async Task<FileDto> UploadAsync(FilePostDto dto, Stream content)
     {
         if ((dto.AdId == null) == (dto.MessageId == null))
             throw new BusinessRuleException("יש לציין מודעה או הודעה, אחת בלבד.");
-        if (dto.Size > MaxFileSizeBytes)
-            throw new BusinessRuleException("הקובץ גדול מהמותר (10MB).");
-        if (await _users.GetByIdAsync(dto.UploadedBy) == null)
-            throw new BusinessRuleException("המשתמש לא נמצא.");
+
+        await ValidateCommonAsync(dto);
+
         if (dto.AdId != null && await _ads.GetByIdAsync(dto.AdId.Value) == null)
             throw new BusinessRuleException("המודעה לא נמצאה.");
         if (dto.MessageId != null && await _messages.GetByIdAsync(dto.MessageId.Value) == null)
             throw new BusinessRuleException("ההודעה לא נמצאה.");
 
-        Directory.CreateDirectory(StorageRoot);
+        return await StoreAsync(dto, content, record => dto.AdId != null
+            ? _files.UploadForAdAsync(record, dto.AdId.Value)
+            : _files.UploadForMessageAsync(record, dto.MessageId!.Value));
+    }
 
-        var cleanName = Path.GetFileName(dto.FileName);
-        var storedName = $"{Guid.NewGuid():N}{Path.GetExtension(cleanName)}";
-        var fullPath = Path.Combine(StorageRoot, storedName);
+    // קובץ שלא שייך למודעה או להודעה (למשל לוגו של עסק). הבעלים שומר את המפתח שלו
+    public async Task<FileDto> UploadUnattachedAsync(FilePostDto dto, Stream content)
+    {
+        if (dto.AdId != null || dto.MessageId != null)
+            throw new BusinessRuleException("קובץ כזה לא יכול להיות משויך למודעה או להודעה.");
 
-        long written;
-        await using (var target = File.Create(fullPath))
-        {
-            await content.CopyToAsync(target);
-            written = target.Length;
-        }
+        await ValidateCommonAsync(dto);
 
-        if (written > MaxFileSizeBytes)
-        {
-            File.Delete(fullPath);
-            throw new BusinessRuleException("הקובץ גדול מהמותר (10MB).");
-        }
-
-        var record = _mapper.Map<FileRecord>(dto);
-        record.FileName = cleanName;
-        record.Path = storedName;
-        record.Size = written;
-
-        FileRecord created;
-        try
-        {
-            created = dto.AdId != null
-                ? await _files.UploadForAdAsync(record, dto.AdId.Value)
-                : await _files.UploadForMessageAsync(record, dto.MessageId!.Value);
-        }
-        catch
-        {
-            File.Delete(fullPath);
-            throw;
-        }
-
-        var full = await _files.GetByIdAsync(created.FileId);
-        return _mapper.Map<FileDto>(full);
+        return await StoreAsync(dto, content, record => _files.AddAsync(record));
     }
 
     public async Task<FileContent?> DownloadAsync(int id)
@@ -108,10 +83,8 @@ public class FileService : IFileService
         var record = await _files.GetByIdAsync(id);
         if (record == null) return null;
 
-        var fullPath = Path.Combine(StorageRoot, Path.GetFileName(record.Path));
-        if (!File.Exists(fullPath)) return null;
-
-        return new FileContent(File.OpenRead(fullPath), record.FileName, record.MimeType);
+        var stream = await _storage.OpenReadAsync(record.Path);
+        return stream == null ? null : new FileContent(stream, record.FileName, record.MimeType);
     }
 
     // שינוי שם הקובץ בלבד
@@ -134,16 +107,49 @@ public class FileService : IFileService
         var deleted = await _files.DeleteAsync(id);
         if (!deleted) return false;
 
-        try
+        await _storage.DeleteAsync(storedName);
+        return true;
+    }
+
+    // ---------- עזרים פרטיים ----------
+
+    private async Task ValidateCommonAsync(FilePostDto dto)
+    {
+        if (dto.Size > MaxFileSizeBytes)
+            throw new BusinessRuleException("הקובץ גדול מהמותר (10MB).");
+        if (await _users.GetByIdAsync(dto.UploadedBy) == null)
+            throw new BusinessRuleException("המשתמש לא נמצא.");
+    }
+
+    // שמירה באחסון ואז רשומה ב-DB. אם ה-DB נכשל, הקובץ נמחק מהאחסון
+    private async Task<FileDto> StoreAsync(FilePostDto dto, Stream content, Func<FileRecord, Task<FileRecord>> persist)
+    {
+        var cleanName = Path.GetFileName(dto.FileName);
+        var saved = await _storage.SaveAsync(content, Path.GetExtension(cleanName));
+
+        if (saved.Size > MaxFileSizeBytes)
         {
-            var fullPath = Path.Combine(StorageRoot, Path.GetFileName(storedName));
-            if (File.Exists(fullPath)) File.Delete(fullPath);
-        }
-        catch (IOException)
-        {
-            // הרשומה כבר נמחקה. קובץ יתום בדיסק לא מפיל את הפעולה
+            await _storage.DeleteAsync(saved.StoredName);
+            throw new BusinessRuleException("הקובץ גדול מהמותר (10MB).");
         }
 
-        return true;
+        var record = _mapper.Map<FileRecord>(dto);
+        record.FileName = cleanName;
+        record.Path = saved.StoredName;   // המפתח באחסון, לא נתיב מלא
+        record.Size = saved.Size;
+
+        FileRecord created;
+        try
+        {
+            created = await persist(record);
+        }
+        catch
+        {
+            await _storage.DeleteAsync(saved.StoredName);
+            throw;
+        }
+
+        var full = await _files.GetByIdAsync(created.FileId);
+        return _mapper.Map<FileDto>(full);
     }
 }

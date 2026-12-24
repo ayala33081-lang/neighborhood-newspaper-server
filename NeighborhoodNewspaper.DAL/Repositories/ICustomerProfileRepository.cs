@@ -16,5 +16,6 @@ namespace NeighborhoodNewspaper.DAL.Repositories
 
         Task<CustomerProfile?> GetByUserIdAsync(int userId);
         Task<CustomerProfile?> SetRegularAsync(int customerId, bool isRegular);
+        Task<CustomerProfile?> SetLogoAsync(int customerId, int? logoFileId);
     }
 }

@@ -10,4 +10,5 @@ public class FileDto
     public string FileName { get; set; } = string.Empty;
     public string MimeType { get; set; } = string.Empty;
     public long Size { get; set; }
+    public string? DownloadUrl { get; set; }   // נקבע ב-Controller
 }
