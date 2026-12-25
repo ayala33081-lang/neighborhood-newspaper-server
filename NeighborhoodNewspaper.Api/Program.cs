@@ -22,9 +22,12 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 
-builder.Services.AddDbContext<MyDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-// ----- Part A: Services -----
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrWhiteSpace(connectionString))
+    throw new InvalidOperationException(
+        "Missing connection string. Set the ConnectionStrings__DefaultConnection environment variable.");
+
+builder.Services.AddDbContext<MyDbContext>(options => options.UseSqlServer(connectionString));// ----- Part A: Services -----
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ICustomerProfileService, CustomerProfileService>();
 builder.Services.AddScoped<IAdService, AdService>();
