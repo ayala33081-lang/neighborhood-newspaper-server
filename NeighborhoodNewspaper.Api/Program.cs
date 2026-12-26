@@ -17,7 +17,6 @@ builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 // Add services to the container.
 
 builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -27,7 +26,9 @@ if (string.IsNullOrWhiteSpace(connectionString))
     throw new InvalidOperationException(
         "Missing connection string. Set the ConnectionStrings__DefaultConnection environment variable.");
 
-builder.Services.AddDbContext<MyDbContext>(options => options.UseSqlServer(connectionString));// ----- Part A: Services -----
+builder.Services.AddDbContext<MyDbContext>(options => options.UseSqlServer(connectionString));
+
+// ----- Part A: Services -----
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ICustomerProfileService, CustomerProfileService>();
 builder.Services.AddScoped<IAdService, AdService>();
